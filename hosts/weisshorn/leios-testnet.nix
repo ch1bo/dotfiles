@@ -27,7 +27,7 @@ let
   # Instance label shared by Prometheus metrics and Loki logs.
   instance = config.networking.hostName;
 
-  nodeImage = "ghcr.io/input-output-hk/ouroboros-leios/cardano-node-leios:rc-2026w45";
+  nodeImage = "ghcr.io/input-output-hk/ouroboros-leios/cardano-node-leios:rc-2026w49";
 
   # Derived from modules/user.nix so the node container matches the host
   # user that owns /data/leios-testnet.
@@ -62,6 +62,8 @@ in
     extraOptions = [
       "--network=host"
       "--workdir=/data"
+      # For LSM ledger that requires uring
+      "--security-opt=seccomp=unconfined"
     ];
     volumes = [ "${workingDir}:/data" ];
     entrypoint = "cardano-node";
