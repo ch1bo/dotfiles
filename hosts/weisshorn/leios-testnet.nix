@@ -27,7 +27,7 @@ let
   # Instance label shared by Prometheus metrics and Loki logs.
   instance = config.networking.hostName;
 
-  nodeImage = "ghcr.io/input-output-hk/ouroboros-leios/cardano-node-leios:rc-2026w49";
+  nodeImage = "ghcr.io/input-output-hk/ouroboros-leios/cardano-node-leios:rc-2026w50";
 
   # Derived from modules/user.nix so the node container matches the host
   # user that owns /data/leios-testnet.
@@ -37,6 +37,12 @@ let
 
 in
 {
+  # TCP congestion control configuration as suggested by karl
+  boot.kernel.sysctl = {
+    "net.ipv4.tcp_congestion_control" = "bbr";
+    "net.ipv4.tcp_slow_start_after_idle" = 0;
+  };
+
   imports = [ inputs.metsuke.nixosModules.metsuke ];
 
   networking.firewall.allowedTCPPorts = [
@@ -79,7 +85,7 @@ in
       port = nodePort;
       shelley-kes-key = "/data/keys/kes.skey";
       shelley-vrf-key = "/data/keys/vrf.skey";
-      shelley-bls-key = "/data/keys/bls.skey";
+      shelley-bls-key = "/data/keys/bls-keys.json";
       shelley-operational-certificate = "/data/keys/opcert.cert";
     };
   };
