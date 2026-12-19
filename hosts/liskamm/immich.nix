@@ -10,7 +10,6 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }:
 let
@@ -86,6 +85,7 @@ in
       ports = [ "127.0.0.1:${toString port}:${toString port}" ];
       volumes = [
         "/data/immich/files:/usr/src/app/upload"
+        "/data/immich/cache:/cache"
         "/etc/localtime:/etc/localtime:ro"
       ];
       dependsOn = [
@@ -104,7 +104,7 @@ in
     };
 
     immich-db = {
-      image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:32324a2f41df5de9efe1af166b7008c3f55646f8d0e00d9550c16c9822366b4a";
+      image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade";
       environment = {
         POSTGRES_PASSWORD = DB_PASSWORD;
         POSTGRES_USER = DB_USERNAME;
