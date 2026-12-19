@@ -16,7 +16,7 @@
 let
   # Check release notes
   # https://github.com/immich-app/immich/releases
-  version = "v2.7.5";
+  version = "v4.0.0";
   port = 2283; # not exposed
   networkName = "immich";
   DB_DATABASE_NAME = "immich";
