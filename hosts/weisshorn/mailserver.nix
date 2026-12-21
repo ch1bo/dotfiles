@@ -7,7 +7,12 @@
 # https://docker-mailserver.github.io/docker-mailserver/latest/config/environment/
 #
 # Including proxied roundcube webmail client, fail2ban and off-site backups using borgbase.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   # Check release notes
   # https://github.com/docker-mailserver/docker-mailserver/releases
@@ -15,10 +20,15 @@ let
   serverName = "mail.ncoding.at";
   webmailPort = 8000; # not exposed
   imapPort = 993;
+  maxMessageSizeMiB = 50;
 in
 {
   # Exposes the mail server ports
-  networking.firewall.allowedTCPPorts = [ 25 465 993 ];
+  networking.firewall.allowedTCPPorts = [
+    25
+    465
+    993
+  ];
 
   # Exposes the webmail client
   services.nginx.virtualHosts.${serverName} = {
@@ -28,6 +38,9 @@ in
       proxyPass = "http://127.0.0.1:${toString webmailPort}";
       proxyWebsockets = true;
       recommendedProxySettings = true;
+      extraConfig = ''
+        client_max_body_size ${toString maxMessageSizeMiB}M;
+      '';
     };
   };
 
@@ -56,6 +69,7 @@ in
         ENABLE_FAIL2BAN = "1";
         ENABLE_RSPAMD = "1";
         ENABLE_CLAMAV = "1";
+        POSTFIX_MESSAGE_SIZE_LIMIT = toString (maxMessageSizeMiB * 1024 * 1024); # bytes
         # Rspamd replaces the following
         ENABLE_OPENDKIM = "0";
         ENABLE_OPENDMARC = "0";
